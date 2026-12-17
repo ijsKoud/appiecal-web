@@ -8,4 +8,4 @@ generates:
             enumsAsTypes: true
             useTypeImports: true
             scalars:
-                JSON: Record<string, unknown>
+                JSON: unknown

@@ -11,3 +11,13 @@ extend type Query {
 	"The shifts stored by the last sync. Both dates are ISO date-times with an offset, at most 92 days apart."
 	shifts(startDate: String!, endDate: String!): [Shift!]!
 }
+
+"Any JSON value, passed on as the service sent it."
+scalar JSON
+
+extend type Query {
+	"The shifts exactly as AH sends them. Nothing is stored."
+	rawSchedule(startDate: String!, endDate: String!): JSON!
+	"The shifts as the sync reads them: activities attached, departments mapped. Nothing is stored."
+	formattedSchedule(startDate: String!, endDate: String!): JSON!
+}
