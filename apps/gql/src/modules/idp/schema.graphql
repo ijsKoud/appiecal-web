@@ -1,0 +1,23 @@
+enum EntraStatus {
+	LINKED
+	NOT_LINKED
+	DEGRADED
+	NEEDS_RELINK
+}
+
+type EntraLink {
+	status: EntraStatus!
+	lastError: String
+	lastRefreshAt: String
+}
+
+extend type Query {
+	entraLink: EntraLink!
+	"The AH login page; after logging in the browser lands on an empty page whose URL holds the code."
+	entraLoginUrl: String!
+}
+
+type Mutation {
+	linkEntra(code: String!): Boolean!
+	unlinkEntra: Boolean!
+}

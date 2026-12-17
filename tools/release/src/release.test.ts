@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { affected, bumpFor, bumpVersion, compareVersions, isConventional, owner, plan, type Commit, type Project } from "./release.ts";
+import { affected, bumpFor, bumpVersion, compareVersions, coverageMarkdown, isConventional, meetsMinimums, owner, parseLcov, plan, type Commit, type Project } from "./release.ts";
 
 // hello and other both use common; other also uses extra.
 const project = (dir: string, ...deps: string[]): Project => ({ name: dir.split("/")[1], dir, deps });
@@ -58,4 +58,24 @@ test("plan computes versions", () => {
 	assert.deepEqual(releases.map((r) => r.tag), ["hello/v1.3.0", "solo/v0.1.0"]);
 	assert.equal(bumpVersion("1.4.7", "major"), "2.0.0");
 	assert.ok(compareVersions("0.10.0", "0.9.9") > 0);
+});
+
+test("coverage: parse lcov, render, minimums", () => {
+	const { line, branch } = parseLcov("LF:10\nLH:8\nBRF:0\nBRH:0\nend_of_record\nLF:10\nLH:10\nend_of_record\n");
+	assert.deepEqual(line, { covered: 18, total: 20 });
+	assert.equal(branch, null);
+	const rows = [
+		{ project: "a", ran: true, line, branch },
+		{ project: "b", ran: true, line: null, branch: null },
+		{ project: "c", ran: false, line: null, branch: null }
+	];
+	assert.ok(meetsMinimums(rows[0], { line: 90, branch: 90 }));
+	assert.ok(!meetsMinimums(rows[0], { line: 91, branch: 0 }));
+	assert.ok(!meetsMinimums(rows[1], { line: 1, branch: 0 }));
+	assert.ok(meetsMinimums(rows[2], { line: 100, branch: 0 }));
+	const md = coverageMarkdown(rows, { line: 0, branch: 0 }, false);
+	assert.match(md, /`a` \| 90\.0% \(18\/20\) \| – \|/);
+	assert.match(md, /`b` \| no tests/);
+	assert.match(md, /`c` \| not run/);
+	assert.match(md, /tests failed/);
 });

@@ -8,7 +8,7 @@ browser -> /api/gql (apps/web) -> apps/gql (Apollo Server) -> idp, schedule, cal
 
 The browser never sees the access token it signed in with: `/api/gql` adds it and `apps/gql` passes it on as `Authorization: Bearer` to the services, which check it (scope `klrnbk:appiecal`). `apps/gql` must not be reachable from outside. Problem responses of the services keep their `code` (`entra-relink-required`, `calendar-not-ready`, ...) as `extensions.code` of the GraphQL error.
 
-After changing a `.graphql` file, run `pnpm -r run codegen`. `apps/gql` is not a Next.js app, so it has its own `Dockerfile`.
+After changing a `.graphql` file, run `pnpm -r run codegen`. `apps/gql` is not a Next.js app, so it has its own `Dockerfile`. The service types in `apps/gql/src/types` come from the services' OpenAPI specs: after a service changes its API, run `pnpm --filter gql generate-api` (needs `kubectl` access to the cluster) and commit the result.
 
 The access token is not refreshed (no `offline_access`): the app warns you 5 and 1 minutes before it expires, with a button that signs you in again in a new window, and signs you out once it has.
 

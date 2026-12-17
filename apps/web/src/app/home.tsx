@@ -1,17 +1,28 @@
 "use client";
 
-import { useQuery } from "@apollo/client/react";
-import { QueryError } from "@/components/query-error";
-import { VersionDocument } from "@/lib/graphql/generated";
+import { useState } from "react";
+import { CalendarCard } from "@/components/calendar-card";
+import { CaldavDialog } from "@/components/caldav-dialog";
+import { EntraCard } from "@/components/entra-card";
+import { EntraLinkDialog } from "@/components/entra-link-dialog";
+import { Shifts } from "@/components/shifts";
+import { SyncCard } from "@/components/sync-card";
+import type { Fix } from "@/lib/problem";
 
-/** Skeleton page: proves the browser -> /api/gql -> apps/gql chain works. The features follow in the next PR. */
 export function Home() {
-	const { data, error, refetch } = useQuery(VersionDocument);
-	if (error) return <QueryError error={error} retry={() => refetch()} />;
+	const [dialog, setDialog] = useState<"entra" | "caldav">();
+	const onFix = (fix: Fix) => (fix === "calendar" ? document.getElementById("calendar-card")?.scrollIntoView({ behavior: "smooth" }) : setDialog(fix));
+
 	return (
-		<div className="space-y-2">
-			<h1 className="text-2xl font-semibold">AppieCal</h1>
-			<p className="text-muted-foreground text-sm">GraphQL service: {data?.version ?? "…"}</p>
+		<div className="space-y-8">
+			<div className="grid gap-4 sm:grid-cols-3">
+				<EntraCard onLink={() => setDialog("entra")} onFix={onFix} />
+				<CalendarCard onLink={() => setDialog("caldav")} onFix={onFix} />
+				<SyncCard onFix={onFix} />
+			</div>
+			<Shifts />
+			<EntraLinkDialog open={dialog === "entra"} onOpenChange={(open) => !open && setDialog(undefined)} />
+			<CaldavDialog open={dialog === "caldav"} onOpenChange={(open) => !open && setDialog(undefined)} />
 		</div>
 	);
 }
