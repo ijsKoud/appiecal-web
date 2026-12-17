@@ -7,3 +7,6 @@ next-env.d.ts
 .DS_Store
 /release-preview.md
 /plan.json
+/coverage/
+**/coverage/
+/pr-comment.md

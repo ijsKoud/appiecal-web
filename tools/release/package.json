@@ -4,6 +4,6 @@
 	"type": "module",
 	"scripts": {
 		"typecheck": "tsc -p .",
-		"test": "node --experimental-strip-types --test src/release.test.ts"
+		"test": "mkdir -p coverage && node --experimental-strip-types --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info src/release.test.ts"
 	}
 }

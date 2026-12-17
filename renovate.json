@@ -1,6 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"extends": ["github>ijsKoud/ijsKoud:renovate-config"],
+	"minimumReleaseAge": "2 days",
 	"packageRules": [
 		{
 			"description": "typescript-eslint does not support TypeScript 7 yet",
