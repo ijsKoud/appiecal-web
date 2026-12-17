@@ -1,3 +1,78 @@
-query Version {
-	version
+query EntraLink {
+	entraLink {
+		status
+		lastError
+		lastRefreshAt
+	}
+}
+
+query EntraLoginUrl {
+	entraLoginUrl
+}
+
+mutation LinkEntra($code: String!) {
+	linkEntra(code: $code)
+}
+
+mutation UnlinkEntra {
+	unlinkEntra
+}
+
+query CalendarLinked {
+	calendarLinked
+}
+
+query Calendars {
+	calendars {
+		name
+		href
+	}
+}
+
+query ActiveCalendar {
+	activeCalendar
+}
+
+mutation LinkCaldav($baseUrl: String!, $authScope: String!, $authToken: String!) {
+	linkCaldav(baseUrl: $baseUrl, authScope: $authScope, authToken: $authToken)
+}
+
+mutation UnlinkCaldav {
+	unlinkCaldav
+}
+
+mutation SetCalendar($href: String!) {
+	setCalendar(href: $href)
+}
+
+query Shifts($startDate: String!, $endDate: String!) {
+	shifts(startDate: $startDate, endDate: $endDate) {
+		id
+		storeId
+		startDate
+		endDate
+		departments
+	}
+}
+
+query AutomaticSync {
+	automaticSync
+}
+
+mutation SetAutomaticSync($enabled: Boolean!) {
+	setAutomaticSync(enabled: $enabled)
+}
+
+mutation SyncNow {
+	syncNow {
+		written
+		removed
+	}
+}
+
+mutation RewriteCalendar {
+	rewriteCalendar {
+		written
+		removed
+	}
 }

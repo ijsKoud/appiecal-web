@@ -1,0 +1,16 @@
+type SyncResult {
+	written: Int!
+	removed: Int!
+}
+
+extend type Query {
+	automaticSync: Boolean!
+}
+
+extend type Mutation {
+	setAutomaticSync(enabled: Boolean!): Boolean!
+	"Syncs the current week and the three after it: AH, then the schedule, then the calendar."
+	syncNow: SyncResult!
+	"Writes the stored schedule to the calendar again. AH is not asked, so this works while the AH login does not."
+	rewriteCalendar: SyncResult!
+}

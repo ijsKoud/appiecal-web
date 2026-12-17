@@ -1,0 +1,13 @@
+type Shift {
+	id: String!
+	storeId: String!
+	"ISO date-time with offset"
+	startDate: String!
+	endDate: String!
+	departments: [String!]!
+}
+
+extend type Query {
+	"The shifts stored by the last sync. Both dates are ISO date-times with an offset, at most 92 days apart."
+	shifts(startDate: String!, endDate: String!): [Shift!]!
+}
