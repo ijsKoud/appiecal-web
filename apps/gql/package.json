@@ -20,6 +20,6 @@
 		"@graphql-codegen/cli": "^8.0.0",
 		"@graphql-codegen/typescript": "^7.0.1",
 		"@graphql-codegen/typescript-resolvers": "^7.0.1",
-		"openapi-typescript": "^7.9.1"
+		"openapi-typescript": "^7.13.0"
 	}
 }
