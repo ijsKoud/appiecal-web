@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import Link from "next/link";
 import { ApolloProvider } from "@/components/apollo-provider";
+import { EntraBanner } from "@/components/entra-banner";
 import { SessionWatcher } from "@/components/session-watcher";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 						</header>
 					)}
 					<ApolloProvider>
+						{user && <EntraBanner />}
 						<main>{children}</main>
 					</ApolloProvider>
 					{timeLeft !== null && <SessionWatcher timeLeft={timeLeft} />}
