@@ -18,7 +18,7 @@ import {
 import type { Fix } from "@/lib/problem";
 
 export function SyncCard({ onFix }: { onFix: (fix: Fix) => void }) {
-	const { canSync, calendarLinked } = useCanSync();
+	const blocked = useCanSync();
 	const automatic = useQuery(AutomaticSyncDocument);
 	const [setAutomatic, { loading: switching }] = useMutation(SetAutomaticSyncDocument, { refetchQueries: [AutomaticSyncDocument] });
 	const [syncNow, { loading: syncing }] = useMutation(SyncNowDocument, { refetchQueries: "active" });
@@ -62,14 +62,14 @@ export function SyncCard({ onFix }: { onFix: (fix: Fix) => void }) {
 					</label>
 				)}
 				<div className="flex flex-wrap gap-2">
-					<Button disabled={!canSync || syncing} onClick={() => setAsking("sync")}>
+					<Button disabled={blocked.syncBlocker !== null || syncing} onClick={() => setAsking("sync")}>
 						Sync now
 					</Button>
-					<Button variant="outline" disabled={!calendarLinked || rewriting} onClick={() => setAsking("rewrite")}>
+					<Button variant="outline" disabled={blocked.rewriteBlocker !== null || rewriting} onClick={() => setAsking("rewrite")}>
 						Rewrite calendar
 					</Button>
 				</div>
-				{!canSync && <p className="text-muted-foreground">Link your @AH account and a calendar to sync.</p>}
+				{blocked.syncBlocker && <p className="text-muted-foreground">{blocked.syncBlocker}</p>}
 			</CardContent>
 			<ConfirmDialog
 				open={asking !== undefined}

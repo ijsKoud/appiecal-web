@@ -8,15 +8,15 @@ import { ShiftsDocument } from "@/lib/graphql/generated";
 import { useCanSync } from "@/lib/use-can-sync";
 
 export function Shifts() {
-	const { canSync } = useCanSync();
+	const { canShowShifts } = useCanSync();
 	const range = useDateRange();
-	const { data, error, loading, refetch } = useQuery(ShiftsDocument, { variables: range.variables, skip: !canSync || range.invalid !== null });
+	const { data, error, loading, refetch } = useQuery(ShiftsDocument, { variables: range.variables, skip: !canShowShifts || range.invalid !== null });
 	const shifts = [...(data?.shifts ?? [])].sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate));
 
 	return (
 		<section className="space-y-3">
 			<h2 className="text-xl font-semibold">Synced shifts</h2>
-			{!canSync ? (
+			{!canShowShifts ? (
 				<p className="text-muted-foreground text-sm">Link your @AH account and a calendar to see your shifts.</p>
 			) : (
 				<>
