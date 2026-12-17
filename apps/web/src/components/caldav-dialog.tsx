@@ -9,8 +9,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Spinner } from "./ui/spinner";
+import { errorCode } from "./query-error";
 import { credentials, PROVIDERS, type Provider } from "@/lib/caldav";
 import { GoogleAuthorizeUrlDocument, LinkCaldavDocument } from "@/lib/graphql/generated";
+import { explain } from "@/lib/problem";
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void };
 
@@ -42,7 +44,7 @@ export function CaldavDialog({ open, onOpenChange }: Props) {
 			toast.success("Calendar linked", { description: "Now choose the calendar for your schedule." });
 		} catch (e) {
 			setRedirecting(false);
-			setError(e instanceof Error ? e.message : "Linking failed");
+			setError(explain(errorCode(e), e instanceof Error ? e.message : "Linking failed").message);
 		}
 	}
 

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useState } from "react";
+import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "./confirm-dialog";
 import { ErrorText } from "./error-text";
@@ -17,7 +18,7 @@ type Props = { onLink: () => void; onFix: (fix: Fix) => void };
 export function CalendarCard({ onLink, onFix }: Props) {
 	const linked = useQuery(CalendarLinkedDocument);
 	const isLinked = linked.data?.calendarLinked ?? false;
-	const calendars = useQuery(CalendarsDocument, { skip: !isLinked });
+	const calendars = useQuery(CalendarsDocument, { skip: !isLinked, notifyOnNetworkStatusChange: true });
 	const active = useQuery(ActiveCalendarDocument, { skip: !isLinked });
 	const [setCalendar, { loading: saving }] = useMutation(SetCalendarDocument, { refetchQueries: [ActiveCalendarDocument] });
 	const [unlink, { loading: unlinking }] = useMutation(UnlinkCaldavDocument, { refetchQueries: "active" });
@@ -64,9 +65,17 @@ export function CalendarCard({ onLink, onFix }: Props) {
 							</select>
 						</label>
 						{calendars.error && <ErrorText>{calendars.error.message}</ErrorText>}
-						<Button variant="outline" disabled={unlinking} onClick={() => setConfirming(true)}>
-							Unlink
-						</Button>
+						{calendars.data?.calendars.length === 0 && (
+							<p className="text-muted-foreground">No calendar that accepts events was found. Create one in your calendar app, then reload the list.</p>
+						)}
+						<div className="flex flex-wrap gap-2">
+							<Button variant="outline" disabled={calendars.loading} onClick={() => calendars.refetch()}>
+								<RefreshCw /> Reload list
+							</Button>
+							<Button variant="outline" disabled={unlinking} onClick={() => setConfirming(true)}>
+								Unlink
+							</Button>
+						</div>
 					</>
 				)}
 			</CardContent>
