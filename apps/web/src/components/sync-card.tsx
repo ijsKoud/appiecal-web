@@ -52,7 +52,8 @@ export function SyncCard({ onFix }: { onFix: (fix: Fix) => void }) {
 							disabled={automatic.loading || switching}
 							onChange={(e) =>
 								setAutomatic({ variables: { enabled: e.target.checked } }).then(
-									() => toast.success(`Automatic sync ${e.target.checked ? "on" : "off"}`),
+									// the service's answer, not e.target: by now the controlled checkbox has been reset to the old value
+									({ data }) => toast.success(`Automatic sync ${data?.setAutomaticSync ? "on" : "off"}`),
 									(error) => reportError("Could not change automatic sync", error, onFix)
 								)
 							}
