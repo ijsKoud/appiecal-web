@@ -19,20 +19,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 	const timeLeft = user ? await auth.getSessionTimeLeft() : null;
 	return (
 		<html lang="en" className={cn("font-sans", geist.variable)}>
-			<body className="mx-auto max-w-3xl p-4 sm:p-6">
-				{user && (
-					<header className="mb-8 flex flex-wrap items-center gap-4 border-b pb-3">
-						<span className="font-semibold">AppieCal</span>
-						<form action={signOut} className="ml-auto flex items-center gap-3 text-sm">
-							<span>{user.name}</span>
-							<Button variant="outline">Sign out</Button>
-						</form>
-					</header>
-				)}
-				<ApolloProvider>
-					<main>{children}</main>
-				</ApolloProvider>
-				{timeLeft !== null && <SessionWatcher timeLeft={timeLeft} />}
+			<body>
+				<div className="mx-auto max-w-3xl p-4 sm:p-6">
+					{user && (
+						<header className="mb-8 flex flex-wrap items-center gap-4 border-b pb-3">
+							<span className="font-semibold">AppieCal</span>
+							<form action={signOut} className="ml-auto flex items-center gap-3 text-sm">
+								<span>{user.name}</span>
+								<Button variant="outline">Sign out</Button>
+							</form>
+						</header>
+					)}
+					<ApolloProvider>
+						<main>{children}</main>
+					</ApolloProvider>
+					{timeLeft !== null && <SessionWatcher timeLeft={timeLeft} />}
+				</div>
 				<Toaster position="bottom-right" />
 			</body>
 		</html>
