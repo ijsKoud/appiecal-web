@@ -1,0 +1,18 @@
+type CalendarEntry {
+	name: String!
+	href: String!
+}
+
+extend type Query {
+	calendarLinked: Boolean!
+	"Calendars that accept events. Only when a calendar account is linked."
+	calendars: [CalendarEntry!]!
+	"The href of the calendar the schedule is written to, if one is chosen."
+	activeCalendar: String
+}
+
+extend type Mutation {
+	linkCaldav(baseUrl: String!, authScope: String!, authToken: String!): Boolean!
+	unlinkCaldav: Boolean!
+	setCalendar(href: String!): Boolean!
+}
