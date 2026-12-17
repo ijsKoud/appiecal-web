@@ -1,4 +1,4 @@
-import type { GraphQLResolveInfo } from 'graphql';
+import type { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
 import type { Context } from '../context.ts';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -10,6 +10,8 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
+  /** Any JSON value, passed on as the service sent it. */
+  JSON: { input: unknown; output: unknown; }
 };
 
 export type CalendarEntry = {
@@ -78,10 +80,26 @@ export type Query = {
   entraLink: EntraLink;
   /** The AH login page; after logging in the browser lands on an empty page whose URL holds the code. */
   entraLoginUrl: Scalars['String']['output'];
+  /** The shifts as the sync reads them: activities attached, departments mapped. Nothing is stored. */
+  formattedSchedule: Scalars['JSON']['output'];
+  /** The shifts exactly as AH sends them. Nothing is stored. */
+  rawSchedule: Scalars['JSON']['output'];
   /** The shifts stored by the last sync. Both dates are ISO date-times with an offset, at most 92 days apart. */
   shifts: Array<Shift>;
   /** Version of the running GraphQL service */
   version: Scalars['String']['output'];
+};
+
+
+export type QueryFormattedScheduleArgs = {
+  endDate: Scalars['String']['input'];
+  startDate: Scalars['String']['input'];
+};
+
+
+export type QueryRawScheduleArgs = {
+  endDate: Scalars['String']['input'];
+  startDate: Scalars['String']['input'];
 };
 
 
@@ -184,6 +202,7 @@ export type ResolversTypes = {
   EntraLink: ResolverTypeWrapper<EntraLink>;
   EntraStatus: EntraStatus;
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
+  JSON: ResolverTypeWrapper<Scalars['JSON']['output']>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   Shift: ResolverTypeWrapper<Shift>;
@@ -197,6 +216,7 @@ export type ResolversParentTypes = {
   CalendarEntry: CalendarEntry;
   EntraLink: EntraLink;
   Int: Scalars['Int']['output'];
+  JSON: Scalars['JSON']['output'];
   Mutation: Record<PropertyKey, never>;
   Query: Record<PropertyKey, never>;
   Shift: Shift;
@@ -214,6 +234,10 @@ export type EntraLinkResolvers<ContextType = Context, ParentType extends Resolve
   lastRefreshAt?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['EntraStatus'], ParentType, ContextType>;
 };
+
+export interface JsonScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['JSON'], any> {
+  name: 'JSON';
+}
 
 export type MutationResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   linkCaldav?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationLinkCaldavArgs, 'authScope' | 'authToken' | 'baseUrl'>>;
@@ -233,6 +257,8 @@ export type QueryResolvers<ContextType = Context, ParentType extends ResolversPa
   calendars?: Resolver<Array<ResolversTypes['CalendarEntry']>, ParentType, ContextType>;
   entraLink?: Resolver<ResolversTypes['EntraLink'], ParentType, ContextType>;
   entraLoginUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  formattedSchedule?: Resolver<ResolversTypes['JSON'], ParentType, ContextType, RequireFields<QueryFormattedScheduleArgs, 'endDate' | 'startDate'>>;
+  rawSchedule?: Resolver<ResolversTypes['JSON'], ParentType, ContextType, RequireFields<QueryRawScheduleArgs, 'endDate' | 'startDate'>>;
   shifts?: Resolver<Array<ResolversTypes['Shift']>, ParentType, ContextType, RequireFields<QueryShiftsArgs, 'endDate' | 'startDate'>>;
   version?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
@@ -253,6 +279,7 @@ export type SyncResultResolvers<ContextType = Context, ParentType extends Resolv
 export type Resolvers<ContextType = Context> = {
   CalendarEntry?: CalendarEntryResolvers<ContextType>;
   EntraLink?: EntraLinkResolvers<ContextType>;
+  JSON?: GraphQLScalarType;
   Mutation?: MutationResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   Shift?: ShiftResolvers<ContextType>;
