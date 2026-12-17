@@ -1,17 +1,22 @@
-export type Provider = "icloud" | "fastmail" | "password" | "token";
+export type Provider = "google" | "icloud" | "fastmail" | "password" | "token";
 
 type Preset = {
 	label: string;
 	/** Fixed server address; the others ask for it. */
 	baseUrl?: string;
 	/** What the user types: a username and password (sent as `Basic`), or the scheme and token as they are. */
-	login: "password" | "token";
+	login: "password" | "token" | "oauth";
 	usernameLabel?: string;
 	passwordLabel?: string;
 	help?: { text: string; href?: string; link?: string };
 };
 
 export const PROVIDERS: Record<Provider, Preset> = {
+	google: {
+		label: "Google Calendar",
+		login: "oauth",
+		help: { text: "You sign in at Google and allow AppieCal to add events to your calendars. Nothing to copy or paste." }
+	},
 	icloud: {
 		label: "iCloud",
 		baseUrl: "https://caldav.icloud.com",
@@ -41,6 +46,7 @@ export type CaldavForm = { baseUrl: string; username: string; password: string; 
 /** What the calendar service wants for a provider and the typed fields (`authToken` of `Basic` is `base64(user:password)`). */
 export function credentials(provider: Provider, form: CaldavForm): { baseUrl: string; authScope: string; authToken: string } {
 	const preset = PROVIDERS[provider];
+	if (preset.login === "oauth") throw new Error(`${preset.label} is linked through its own login, not with credentials`);
 	const baseUrl = (preset.baseUrl ?? form.baseUrl).trim();
 	if (preset.login === "token") return { baseUrl, authScope: form.authScope.trim(), authToken: form.authToken.trim() };
 	const bytes = new TextEncoder().encode(`${form.username.trim()}:${form.password.trim()}`);

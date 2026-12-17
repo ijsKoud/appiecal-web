@@ -35,6 +35,8 @@ export type EntraStatus =
 
 export type Mutation = {
   __typename?: 'Mutation';
+  /** Called by the web app's callback page with what Google sent back; true when the account is linked. */
+  completeGoogleLink: Scalars['Boolean']['output'];
   linkCaldav: Scalars['Boolean']['output'];
   linkEntra: Scalars['Boolean']['output'];
   /** Writes the stored schedule to the calendar again. AH is not asked, so this works while the AH login does not. */
@@ -45,6 +47,12 @@ export type Mutation = {
   syncNow: SyncResult;
   unlinkCaldav: Scalars['Boolean']['output'];
   unlinkEntra: Scalars['Boolean']['output'];
+};
+
+
+export type MutationCompleteGoogleLinkArgs = {
+  code: Scalars['String']['input'];
+  state: Scalars['String']['input'];
 };
 
 
@@ -82,6 +90,8 @@ export type Query = {
   entraLoginUrl: Scalars['String']['output'];
   /** The shifts as the sync reads them: activities attached, departments mapped. Nothing is stored. */
   formattedSchedule: Scalars['JSON']['output'];
+  /** Google's consent page; the browser goes there to link a Google calendar. Fails when the server has no Google client. */
+  googleAuthorizeUrl: Scalars['String']['output'];
   /** The shifts exactly as AH sends them. Nothing is stored. */
   rawSchedule: Scalars['JSON']['output'];
   /** The shifts stored by the last sync. Both dates are ISO date-times with an offset, at most 92 days apart. */
@@ -240,6 +250,7 @@ export interface JsonScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes
 }
 
 export type MutationResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
+  completeGoogleLink?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCompleteGoogleLinkArgs, 'code' | 'state'>>;
   linkCaldav?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationLinkCaldavArgs, 'authScope' | 'authToken' | 'baseUrl'>>;
   linkEntra?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationLinkEntraArgs, 'code'>>;
   rewriteCalendar?: Resolver<ResolversTypes['SyncResult'], ParentType, ContextType>;
@@ -258,6 +269,7 @@ export type QueryResolvers<ContextType = Context, ParentType extends ResolversPa
   entraLink?: Resolver<ResolversTypes['EntraLink'], ParentType, ContextType>;
   entraLoginUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   formattedSchedule?: Resolver<ResolversTypes['JSON'], ParentType, ContextType, RequireFields<QueryFormattedScheduleArgs, 'endDate' | 'startDate'>>;
+  googleAuthorizeUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   rawSchedule?: Resolver<ResolversTypes['JSON'], ParentType, ContextType, RequireFields<QueryRawScheduleArgs, 'endDate' | 'startDate'>>;
   shifts?: Resolver<Array<ResolversTypes['Shift']>, ParentType, ContextType, RequireFields<QueryShiftsArgs, 'endDate' | 'startDate'>>;
   version?: Resolver<ResolversTypes['String'], ParentType, ContextType>;

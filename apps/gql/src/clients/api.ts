@@ -28,7 +28,8 @@ export function toError(status: number, problem: unknown): GraphQLError {
 	);
 }
 
-type Options = { method?: string; body?: unknown; query?: Record<string, string>; parseAs?: "json" | "text" };
+type Options = { method?: string; body?: unknown; query?: Record<string, string>; parseAs?: "json" | "text" | "location" };
+// "location": do not follow a redirect, answer where it points (null when there is none).
 
 /** Calls one AppieCal service with the user's `Bearer <token>`. */
 export async function api<T>(authorization: string, service: Service, path: string, options: Options = {}): Promise<T> {
@@ -42,12 +43,14 @@ export async function api<T>(authorization: string, service: Service, path: stri
 			method: options.method ?? (options.body === undefined ? "GET" : "POST"),
 			headers: { Authorization: authorization, ...(options.body !== undefined && { "Content-Type": "application/json" }) },
 			body: options.body === undefined ? undefined : JSON.stringify(options.body),
+			redirect: options.parseAs === "location" ? "manual" : "follow",
 			signal: AbortSignal.timeout(30_000)
 		});
 	} catch (error) {
 		console.error(`${service} service unreachable`, error);
 		throw fail("Could not reach the AppieCal service", "UPSTREAM_UNAVAILABLE");
 	}
+	if (options.parseAs === "location" && response.status >= 300 && response.status < 400) return response.headers.get("location") as T;
 	if (!response.ok) throw toError(response.status, await response.json().catch(() => null));
 	return (options.parseAs === "text" ? await response.text() : await response.json().catch(() => null)) as T;
 }

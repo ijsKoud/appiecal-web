@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
 import { test } from "node:test";
 import type { GraphQLError } from "graphql";
 import { api, toError } from "./api.ts";
@@ -22,4 +23,19 @@ test("no token and an unreachable service become clear errors", async () => {
 	await assert.rejects(api("", "IDP", "/v1/entra/status"), (e: GraphQLError) => e.extensions.code === "UNAUTHENTICATED");
 	process.env.IDP_URL = "http://127.0.0.1:1";
 	await assert.rejects(api("Bearer x", "IDP", "/v1/entra/status"), (e: GraphQLError) => e.extensions.code === "UPSTREAM_UNAVAILABLE");
+});
+
+test("a redirect is not followed when only its target is wanted", async () => {
+	const server = createServer((req, res) => {
+		if (req.url?.startsWith("/linked")) res.writeHead(302, { location: "https://web.example/?google=linked" }).end();
+		else res.writeHead(409, { "content-type": "application/problem+json" }).end(JSON.stringify({ code: "calendar-not-ready" }));
+	}).listen(0, "127.0.0.1");
+	await new Promise((resolve) => server.once("listening", resolve));
+	process.env.CALENDAR_URL = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	try {
+		assert.equal(await api("Bearer x", "CALENDAR", "/linked", { parseAs: "location" }), "https://web.example/?google=linked");
+		await assert.rejects(api("Bearer x", "CALENDAR", "/other", { parseAs: "location" }), (e: GraphQLError) => e.extensions.code === "calendar-not-ready");
+	} finally {
+		server.close();
+	}
 });

@@ -8,6 +8,8 @@ export const resolvers: Resolvers = {
 		calendarLinked: async (_, __, { authorization }) =>
 			(await api<string>(authorization, "CALENDAR", "/v1/credentials/status", { parseAs: "text" })).trim() === "linked",
 		calendars: (_, __, { authorization }) => api<components["schemas"]["CalendarListEntryResponse"][]>(authorization, "CALENDAR", "/v1/calendar/list"),
+		googleAuthorizeUrl: async (_, __, { authorization }) =>
+			(await api<{ url: string }>(authorization, "CALENDAR", "/v1/credentials/google/authorize")).url,
 		activeCalendar: async (_, __, { authorization }) => {
 			try {
 				return (await api<string>(authorization, "CALENDAR", "/v1/calendar/active", { parseAs: "text" })).trim() || null;
@@ -18,6 +20,11 @@ export const resolvers: Resolvers = {
 		}
 	},
 	Mutation: {
+		completeGoogleLink: async (_, { code, state }, { authorization }) => {
+			// The service answers with a redirect to its GOOGLE_RETURN_URL, `?google=linked` or `?google=error`.
+			const location = await api<string | null>(authorization, "CALENDAR", "/v1/credentials/google/callback", { query: { code, state }, parseAs: "location" });
+			return location !== null && new URL(location, "http://x").searchParams.get("google") === "linked";
+		},
 		linkCaldav: async (_, { baseUrl, authScope, authToken }, { authorization }) => {
 			await api(authorization, "CALENDAR", "/v1/credentials/link", { body: { baseUrl, authScope, authToken } });
 			return true;

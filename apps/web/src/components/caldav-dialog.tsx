@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@apollo/client/react";
+import { useApolloClient, useMutation } from "@apollo/client/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ErrorText } from "./error-text";
@@ -10,12 +10,15 @@ import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Spinner } from "./ui/spinner";
 import { credentials, PROVIDERS, type Provider } from "@/lib/caldav";
-import { LinkCaldavDocument } from "@/lib/graphql/generated";
+import { GoogleAuthorizeUrlDocument, LinkCaldavDocument } from "@/lib/graphql/generated";
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void };
 
 export function CaldavDialog({ open, onOpenChange }: Props) {
-	const [link, { loading }] = useMutation(LinkCaldavDocument, { refetchQueries: "active" });
+	const client = useApolloClient();
+	const [link, { loading: linking }] = useMutation(LinkCaldavDocument, { refetchQueries: "active" });
+	const [redirecting, setRedirecting] = useState(false);
+	const loading = linking || redirecting;
 	const [provider, setProvider] = useState<Provider>("icloud");
 	const [form, setForm] = useState({ baseUrl: "", username: "", password: "", authScope: "Basic", authToken: "" });
 	const [error, setError] = useState<string>();
@@ -25,12 +28,20 @@ export function CaldavDialog({ open, onOpenChange }: Props) {
 	async function submit(event: React.FormEvent) {
 		event.preventDefault();
 		try {
+			if (preset.login === "oauth") {
+				// Google brings the browser back to /api/google/callback, which finishes the link.
+				setRedirecting(true);
+				const { data } = await client.query({ query: GoogleAuthorizeUrlDocument, fetchPolicy: "network-only" });
+				window.location.assign(data!.googleAuthorizeUrl);
+				return;
+			}
 			await link({ variables: credentials(provider, form) });
 			setForm({ ...form, password: "", authToken: "" });
 			setError(undefined);
 			onOpenChange(false);
 			toast.success("Calendar linked", { description: "Now choose the calendar for your schedule." });
 		} catch (e) {
+			setRedirecting(false);
 			setError(e instanceof Error ? e.message : "Linking failed");
 		}
 	}
@@ -41,7 +52,7 @@ export function CaldavDialog({ open, onOpenChange }: Props) {
 				<form onSubmit={submit} className="space-y-4">
 					<DialogHeader>
 						<DialogTitle>Link your calendar</DialogTitle>
-						<DialogDescription>Your schedule is written to a calendar on your CalDAV server. The credentials are stored encrypted.</DialogDescription>
+						<DialogDescription>Your schedule is written to a calendar of your choice. Credentials are stored encrypted.</DialogDescription>
 					</DialogHeader>
 					<div className="space-y-2">
 						<Label htmlFor="caldav-provider">Calendar service</Label>
@@ -68,13 +79,13 @@ export function CaldavDialog({ open, onOpenChange }: Props) {
 							</p>
 						)}
 					</div>
-					{!preset.baseUrl && (
+					{preset.login !== "oauth" && !preset.baseUrl && (
 						<div className="space-y-2">
 							<Label htmlFor="caldav-url">Server address</Label>
 							<Input id="caldav-url" type="url" value={form.baseUrl} onChange={set("baseUrl")} placeholder="https://cloud.example.com/remote.php/dav" required />
 						</div>
 					)}
-					{preset.login === "password" ? (
+					{preset.login === "oauth" ? null : preset.login === "password" ? (
 						<>
 							<div className="space-y-2">
 								<Label htmlFor="caldav-username">{preset.usernameLabel}</Label>
@@ -103,7 +114,7 @@ export function CaldavDialog({ open, onOpenChange }: Props) {
 							Cancel
 						</Button>
 						<Button type="submit" disabled={loading}>
-							{loading && <Spinner />} Link my calendar
+							{loading && <Spinner />} {preset.login === "oauth" ? "Continue with Google" : "Link my calendar"}
 						</Button>
 					</DialogFooter>
 				</form>
