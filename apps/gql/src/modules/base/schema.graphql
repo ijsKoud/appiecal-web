@@ -1,0 +1,4 @@
+type Query {
+	"Version of the running GraphQL service"
+	version: String!
+}

@@ -1,0 +1,23 @@
+{
+	"name": "gql",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "node --experimental-strip-types --env-file-if-exists=.env.local --watch src/index.ts",
+		"start": "node --experimental-strip-types src/index.ts",
+		"codegen": "graphql-codegen --config codegen.yml",
+		"typecheck": "tsc -p .",
+		"test": "node --experimental-strip-types --test src/clients/*.test.ts"
+	},
+	"dependencies": {
+		"@apollo/server": "^6.0.0",
+		"graphql": "^17.1.0",
+		"graphql-modules": "^4.0.0",
+		"reflect-metadata": "^0.2.2"
+	},
+	"devDependencies": {
+		"@graphql-codegen/cli": "^8.0.0",
+		"@graphql-codegen/typescript": "^7.0.1",
+		"@graphql-codegen/typescript-resolvers": "^7.0.1"
+	}
+}
