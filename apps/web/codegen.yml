@@ -1,0 +1,11 @@
+# `pnpm --filter web codegen` after changing an operation here or a schema in apps/gql.
+schema: ../gql/src/modules/**/*.graphql
+documents: src/lib/graphql/*.graphql
+generates:
+    src/lib/graphql/generated.ts:
+        plugins: [typescript-operations, typed-document-node]
+        config:
+            enumsAsTypes: true
+            useTypeImports: true
+            scalars:
+                JSON: Record<string, unknown>

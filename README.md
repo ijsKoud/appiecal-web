@@ -1,6 +1,27 @@
-# web-monorepo-template
+# AppieCal web
 
-pnpm monorepo template for Next.js front-ends that are released on every merge and deployed to the homelab k3s cluster through [homelab-gitops](https://github.com/ijskoud/homelab-gitops) after a manual approval. The web counterpart of [kotlin-monorepo-template](https://github.com/ijskoud/kotlin-monorepo-template).
+Front-end of [AppieCal](https://github.com/ijsKoud/appiecal): sync your @ AH work schedule with any calendar. Built from [web-monorepo-template](https://github.com/ijsKoud/web-monorepo-template) (release and deploy work as described there). The previous code lives, read-only, in [appiecal-web-legacy](https://github.com/ijsKoud/appiecal-web-legacy).
+
+```
+browser -> /api/gql (apps/web) -> apps/gql (Apollo Server) -> idp, schedule, calendar, sync
+```
+
+The browser never sees the access token it signed in with: `/api/gql` adds it and `apps/gql` passes it on as `Authorization: Bearer` to the services, which check it (scope `klrnbk:appiecal`). `apps/gql` must not be reachable from outside. Problem responses of the services keep their `code` (`entra-relink-required`, `calendar-not-ready`, ...) as `extensions.code` of the GraphQL error.
+
+After changing a `.graphql` file, run `pnpm -r run codegen`. `apps/gql` is not a Next.js app, so it has its own `Dockerfile`.
+
+The access token is not refreshed (no `offline_access`): the app warns you 5 and 1 minutes before it expires, with a button that signs you in again in a new window, and signs you out once it has.
+
+## Run it
+
+Sign-in needs the existing AppieCal provider in Authentik with the redirect URI `http://localhost:3000/api/auth/callback/authentik`. The services are not public: port-forward them with `kubectl` and put the addresses in `apps/gql/.env.local`.
+
+```bash
+pnpm install
+cp apps/web/.env.example apps/web/.env.local
+cp apps/gql/.env.example apps/gql/.env.local
+pnpm dev
+```
 
 ```
 apps/<app>        deployable Next.js apps (one image each)
@@ -22,7 +43,7 @@ pnpm install
 ```
 
 ```bash
-cp apps/hello/.env.example apps/hello/.env.local
+cp apps/web/.env.example apps/web/.env.local
 ```
 
 ```bash
@@ -31,9 +52,9 @@ pnpm dev
 
 ## UI
 
-`@repo/ui/sign-in` is the sign-in page of every app; pass it the app's `name`, `description`, `icon` and sign-in action (see `apps/hello`). The app's `globals.css` needs `@source "../../../../packages/ui/src";`, or Tailwind drops its classes.
+`@repo/ui/sign-in` is the sign-in page of every app; pass it the app's `name`, `description`, `icon` and sign-in action (see `apps/web`). The app's `globals.css` needs `@source "../../../../packages/ui/src";`, or Tailwind drops its classes.
 
-Apps use [shadcn/ui](https://ui.shadcn.com); `apps/hello` has the setup and a button. Add a component from inside the app's folder:
+Apps use [shadcn/ui](https://ui.shadcn.com); `apps/web` has the setup and a button. Add a component from inside the app's folder:
 
 ```bash
 pnpm dlx shadcn@latest add card
@@ -62,13 +83,13 @@ An app's first release is `0.1.0`. Versions come from git tags only; the running
 
 ## Adding an app
 
-1. Copy `apps/hello` to `apps/<name>` and set `name` in its `package.json`.
+1. Copy `apps/web` to `apps/<name>` and set `name` in its `package.json`.
 2. In `homelab-gitops`, create `apps/<repo>/<name>/` with the manifests. The image line must start with `ghcr.io/<owner>/<repo>-<name>` (any tag); the pipeline rewrites it. The container listens on 8080; use `/api/health` for the liveness and readiness probes.
 3. The deploy fails with a clear message while those manifests are missing.
 
 ## `packages/auth`
 
-`createAuth(scopes)` gives an app `handlers` (mount on `app/api/auth/[...all]`), `getUser()`, `getAccessToken()`, `getSessionTimeLeft()`, `signIn()` and `signOut()`; see `apps/hello`. It needs `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`, and the Authentik provider needs the redirect URI `<BETTER_AUTH_URL>/api/auth/callback/authentik`.
+`createAuth(scopes)` gives an app `handlers` (mount on `app/api/auth/[...all]`), `getUser()`, `getAccessToken()`, `getSessionTimeLeft()`, `signIn()` and `signOut()`; see `apps/web`. It needs `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`, and the Authentik provider needs the redirect URI `<BETTER_AUTH_URL>/api/auth/callback/authentik`.
 
 ## One-time setup for a repository created from this template
 

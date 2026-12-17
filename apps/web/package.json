@@ -1,27 +1,38 @@
 {
-	"name": "hello",
+	"name": "web",
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "next dev",
+		"dev": "next dev -p 3000",
 		"build": "next build",
 		"start": "next start",
-		"typecheck": "next typegen && tsc -p ."
+		"typecheck": "next typegen && tsc -p .",
+		"test": "node --experimental-strip-types --test src/lib/*.test.ts",
+		"codegen": "graphql-codegen --config codegen.yml"
 	},
 	"dependencies": {
+		"@apollo/client": "^4.3.11",
+		"@graphql-typed-document-node/core": "^3.2.0",
 		"@repo/auth": "workspace:*",
 		"@repo/ui": "workspace:*",
 		"class-variance-authority": "^0.7.1",
 		"cn": "^0.5.2",
+		"graphql": "^17.1.0",
 		"lucide-react": "^1.91.0",
 		"next": "^16.5.1",
+		"next-themes": "^0.4.6",
 		"radix-ui": "^1.8.4",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
+		"rxjs": "^7.8.2",
 		"shadcn": "^4.24.1",
+		"sonner": "^2.0.8",
 		"tw-animate-css": "^1.4.0"
 	},
 	"devDependencies": {
+		"@graphql-codegen/cli": "^8.0.0",
+		"@graphql-codegen/typed-document-node": "^8.0.0",
+		"@graphql-codegen/typescript-operations": "^7.0.4",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
