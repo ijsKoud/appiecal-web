@@ -103,3 +103,44 @@ export function markdown(releases: Release[], preview: boolean): string {
 	const rows = releases.map((r) => `| \`${r.service}\` | ${r.bump} | ${r.previous ?? "new"} → **${r.version}** |`);
 	return `${head}\n\n| App | Bump | Version |\n|---|---|---|\n${rows.join("\n")}`;
 }
+
+/** Covered and total items (lines or branches) of one project. */
+export type Counter = { covered: number; total: number };
+/** `line` is null when the project was built but wrote no report (no tests); `branch` is null when the code has no branches. */
+export type ProjectCoverage = { project: string; ran: boolean; line: Counter | null; branch: Counter | null };
+/** The percentages a project must reach; 0 means "only report". */
+export type Minimums = { line: number; branch: number };
+
+export const percent = (c: Counter) => (c.total === 0 ? 100 : (100 * c.covered) / c.total);
+const show = (c: Counter) => `${percent(c).toFixed(1)}% (${c.covered}/${c.total})`;
+
+/** Sums the totals of an lcov report (LF/LH are lines found/hit, BRF/BRH branches found/hit). */
+export function parseLcov(lcov: string): { line: Counter; branch: Counter | null } {
+	const sum = (found: string, hit: string): Counter => {
+		const total = (key: string) => [...lcov.matchAll(new RegExp(`^${key}:(\\d+)`, "gm"))].reduce((n, m) => n + Number(m[1]), 0);
+		return { covered: total(hit), total: total(found) };
+	};
+	const branch = sum("BRF", "BRH");
+	return { line: sum("LF", "LH"), branch: branch.total === 0 ? null : branch };
+}
+
+/** Whether `c` reaches `min`. Projects that were not built are not judged; no report counts as 0%. */
+export function meetsMinimums(c: ProjectCoverage, min: Minimums): boolean {
+	if (!c.ran) return true;
+	return (c.line ? percent(c.line) : 0) >= min.line && (c.branch === null || percent(c.branch) >= min.branch);
+}
+
+export function coverageMarkdown(rows: ProjectCoverage[], min: Minimums, testsPassed: boolean): string {
+	const any = min.line > 0 || min.branch > 0;
+	const cell = (c: ProjectCoverage, counter: Counter | null) => (!c.ran ? "not run" : c.line === null ? "no tests" : counter ? show(counter) : "–");
+	const header = any ? "| Project | Lines | Branches | Minimum |\n|---|---|---|---|" : "| Project | Lines | Branches |\n|---|---|---|";
+	const table = [...rows]
+		.sort((a, b) => a.project.localeCompare(b.project))
+		.map((c) => `| \`${c.project}\` | ${cell(c, c.line)} | ${cell(c, c.branch)} |${!any || !c.ran ? "" : meetsMinimums(c, min) ? " ✅ |" : " ❌ |"}`)
+		.join("\n");
+	const notes = [
+		testsPassed ? null : "⚠️ Some tests failed, so this coverage is incomplete.",
+		any ? `Minimum per project: ${min.line}% of lines, ${min.branch}% of branches (\`.github/pr-checks.yaml\`).` : null
+	].filter((n) => n !== null);
+	return ["### Coverage", `${header}\n${table}`, ...notes].join("\n\n");
+}
