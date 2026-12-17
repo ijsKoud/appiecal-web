@@ -108,3 +108,12 @@ An app's first release is `0.1.0`. Versions come from git tags only; the running
 ## License
 
 [MIT](LICENSE)
+
+## Linking Google Calendar
+
+The calendar service only offers Google when it has a Google OAuth client (see its docs: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `GOOGLE_RETURN_URL`). Without one, "Continue with Google" shows an error. With one:
+
+1. Register `<BETTER_AUTH_URL>/api/google/callback` as an authorized redirect URI of the OAuth client, and set the same value as `GOOGLE_REDIRECT_URI` on the calendar service. The calendar service is not public, so Google's redirect lands on this app, which hands `code` and `state` to the service through `apps/gql` (`completeGoogleLink`).
+2. Set `GOOGLE_RETURN_URL` on the calendar service to `<BETTER_AUTH_URL>/`. The service answers the callback with a redirect to it (`?google=linked` or `?google=error`); `apps/gql` reads the result from that redirect and does not follow it.
+3. Back on the main page a toast says how it went.
+

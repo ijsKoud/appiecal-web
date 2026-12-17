@@ -9,10 +9,14 @@ extend type Query {
 	calendars: [CalendarEntry!]!
 	"The href of the calendar the schedule is written to, if one is chosen."
 	activeCalendar: String
+	"Google's consent page; the browser goes there to link a Google calendar. Fails when the server has no Google client."
+	googleAuthorizeUrl: String!
 }
 
 extend type Mutation {
 	linkCaldav(baseUrl: String!, authScope: String!, authToken: String!): Boolean!
 	unlinkCaldav: Boolean!
 	setCalendar(href: String!): Boolean!
+	"Called by the web app's callback page with what Google sent back; true when the account is linked."
+	completeGoogleLink(code: String!, state: String!): Boolean!
 }

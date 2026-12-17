@@ -84,3 +84,7 @@ query RawSchedule($startDate: String!, $endDate: String!) {
 query FormattedSchedule($startDate: String!, $endDate: String!) {
 	formattedSchedule(startDate: $startDate, endDate: $endDate)
 }
+
+query GoogleAuthorizeUrl {
+	googleAuthorizeUrl
+}

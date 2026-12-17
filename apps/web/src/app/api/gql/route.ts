@@ -31,6 +31,6 @@ export async function POST(request: Request) {
 		});
 	} catch (error) {
 		console.error("GraphQL service unreachable", error);
-		return failure("Could not reach tokensmith. Try again.", "UPSTREAM_UNAVAILABLE");
+		return failure("Could not reach AppieCal. Try again.", "UPSTREAM_UNAVAILABLE");
 	}
 }
