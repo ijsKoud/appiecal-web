@@ -9,6 +9,10 @@ export const resolvers: Resolvers = {
 				query: { "start-date": startDate, "end-date": endDate }
 			});
 			return shifts ?? [];
-		}
+		},
+		rawSchedule: (_, { startDate, endDate }, { authorization }) =>
+			api(authorization, "SCHEDULE", "/v1/raw-request/raw-schedule", { method: "POST", query: { "start-date": startDate, "end-date": endDate } }),
+		formattedSchedule: (_, { startDate, endDate }, { authorization }) =>
+			api(authorization, "SCHEDULE", "/v1/raw-request/formatted-schedule", { method: "POST", query: { "start-date": startDate, "end-date": endDate } })
 	}
 };

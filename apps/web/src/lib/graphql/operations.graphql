@@ -76,3 +76,11 @@ mutation RewriteCalendar {
 		removed
 	}
 }
+
+query RawSchedule($startDate: String!, $endDate: String!) {
+	rawSchedule(startDate: $startDate, endDate: $endDate)
+}
+
+query FormattedSchedule($startDate: String!, $endDate: String!) {
+	formattedSchedule(startDate: $startDate, endDate: $endDate)
+}
