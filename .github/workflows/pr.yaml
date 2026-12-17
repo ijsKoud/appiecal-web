@@ -1,0 +1,71 @@
+name: Pull request
+
+# Checks every pull request:
+#   1. the title is a Conventional Commit (PRs are squash-merged, so the title decides the version bump)
+#   2. the code lints, and the projects the PR touches (and everything depending on them) typecheck, test and build
+#   3. a comment previews which versions the PR would release
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write # to post the release preview comment
+
+concurrency:
+  group: pr-${{ github.event.number }}
+  cancel-in-progress: true # a new push replaces the run that is still going for the same PR
+
+jobs:
+  check:
+    name: Check pull request
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TOOL: node --experimental-strip-types tools/release/src/main.ts
+      BASE_BRANCH: origin/${{ github.base_ref }}
+      PR_NUMBER: ${{ github.event.number }}
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      GH_TOKEN: ${{ github.token }} # the gh CLI reads its token from here
+      GH_REPO: ${{ github.repository }} # and the repository to talk to
+    steps:
+      - name: Check out the code with its full history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the release tool reads tags and history
+
+      - name: Set up Node 26
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - name: Check that the PR title is a Conventional Commit
+        run: $RELEASE_TOOL check-title "$PR_TITLE"
+
+      - name: Install dependencies
+        run: |
+          npm install --global corepack@0.37.0 && corepack enable
+          pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck, test and build the affected projects
+        run: |
+          affected=$($RELEASE_TOOL affected --base "$BASE_BRANCH")
+
+          if [ -z "$affected" ]; then
+            echo "No projects are affected, nothing to check"
+            exit 0
+          fi
+
+          filters=()
+          while read -r name; do filters+=(--filter "$name"); done <<< "$affected"
+          for script in typecheck test build; do
+            pnpm "${filters[@]}" --if-present run "$script"
+          done
+
+      - name: Comment which versions this PR would release
+        run: |
+          $RELEASE_TOOL plan --format markdown --pr-title "$PR_TITLE" --pr-base "$BASE_BRANCH" > release-preview.md
+
+          # --edit-last updates the comment from the previous push instead of adding a new one.
+          gh pr comment "$PR_NUMBER" --body-file release-preview.md --edit-last --create-if-none

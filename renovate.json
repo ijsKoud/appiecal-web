@@ -1,0 +1,16 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["github>ijsKoud/ijsKoud:renovate-config"],
+	"packageRules": [
+		{
+			"description": "typescript-eslint does not support TypeScript 7 yet",
+			"matchPackageNames": ["typescript"],
+			"allowedVersions": "<6.1"
+		},
+		{
+			"description": "eslint-plugin-react, used by eslint-config-next, does not support ESLint 10 yet",
+			"matchPackageNames": ["eslint"],
+			"allowedVersions": "<10"
+		}
+	]
+}

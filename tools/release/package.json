@@ -1,0 +1,9 @@
+{
+	"name": "@repo/release",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"typecheck": "tsc -p .",
+		"test": "node --experimental-strip-types --test src/release.test.ts"
+	}
+}

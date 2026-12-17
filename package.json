@@ -1,0 +1,23 @@
+{
+	"name": "web-monorepo-template",
+	"private": true,
+	"license": "MIT",
+	"type": "module",
+	"scripts": {
+		"dev": "pnpm -r --parallel --if-present run dev",
+		"build": "pnpm -r --if-present run build",
+		"lint": "eslint .",
+		"typecheck": "pnpm -r --if-present run typecheck",
+		"test": "pnpm -r --if-present run test"
+	},
+	"devDependencies": {
+		"@types/node": "^26.0.0",
+		"eslint": "^9.39.0",
+		"eslint-config-next": "^16.5.1",
+		"typescript": "~6.0.3"
+	},
+	"engines": {
+		"node": ">=22.14"
+	},
+	"packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871"
+}

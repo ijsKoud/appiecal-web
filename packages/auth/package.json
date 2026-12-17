@@ -1,0 +1,17 @@
+{
+	"name": "@repo/auth",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc -p ."
+	},
+	"dependencies": {
+		"better-auth": "^1.7.30"
+	},
+	"peerDependencies": {
+		"next": "^16.5.1"
+	}
+}

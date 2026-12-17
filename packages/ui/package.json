@@ -1,0 +1,17 @@
+{
+	"name": "@repo/ui",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./sign-in": "./src/sign-in.tsx"
+	},
+	"scripts": {
+		"typecheck": "tsc -p ."
+	},
+	"peerDependencies": {
+		"react": "^19.3.1"
+	},
+	"devDependencies": {
+		"@types/react": "^19.3.4"
+	}
+}

@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "tools/*"
+# Which dependencies may run their install scripts.
+allowBuilds:
+  "sharp": true
+  "unrs-resolver": true
+# Added by pnpm for a version newer than a day; safe to delete from 2026-12-16.
+minimumReleaseAgeExclude:
+  - "@types/react@19.3.4"

@@ -1,0 +1,12 @@
+# Repo-specific content that derived repositories own; everything else syncs from the template.
+apps/
+packages/
+# Except the packages the template maintains.
+:!packages/auth
+:!packages/ui
+README.md
+package.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+.templatesyncignore
+LICENSE
