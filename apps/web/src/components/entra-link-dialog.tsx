@@ -23,7 +23,7 @@ export function EntraLinkDialog({ open, onOpenChange }: Props) {
 	async function submit(event: React.FormEvent) {
 		event.preventDefault();
 		const code = extractCode(url);
-		if (!code) return setError("That address has no code. Copy the whole address of the empty page.");
+		if (!code) return setError("No code found. Copy the whole address of the empty page, or the code from it.");
 		try {
 			await link({ variables: { code } });
 			setUrl("");
@@ -41,7 +41,7 @@ export function EntraLinkDialog({ open, onOpenChange }: Props) {
 				<form onSubmit={submit} className="space-y-4">
 					<DialogHeader>
 						<DialogTitle>Link your @AH account</DialogTitle>
-						<DialogDescription>Log in at @AH, then paste the address of the page you end up on.</DialogDescription>
+						<DialogDescription>Log in at @AH, then paste the address of the page you end up on, or just the code from it.</DialogDescription>
 					</DialogHeader>
 					<div className="space-y-2">
 						<Label>1. Log in at @AH</Label>
@@ -52,9 +52,9 @@ export function EntraLinkDialog({ open, onOpenChange }: Props) {
 						{login.error && <ErrorText>{login.error.message}</ErrorText>}
 					</div>
 					<div className="space-y-2">
-						<Label htmlFor="entra-url">2. Paste the address</Label>
-						<p className="text-muted-foreground text-sm">The empty page does not load. Copy its address and paste it here.</p>
-						<Input id="entra-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="http://localhost/?code=…" />
+						<Label htmlFor="entra-url">2. Paste the address or the code</Label>
+						<p className="text-muted-foreground text-sm">The empty page does not load. Copy its address and paste it here. Pasting only the code after <code>code=</code> works too.</p>
+						<Input id="entra-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="http://localhost/?code=… or only the code" />
 						<ErrorText>{error}</ErrorText>
 					</div>
 					<DialogFooter>
